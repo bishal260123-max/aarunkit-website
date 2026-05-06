@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "ProductCategory": {
+      "title": "Product Category",
+      "description": "Grouping for products (e.g., Waterproofing, Water Treatment)",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "iconName": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "description"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Industrial product or component",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "brand": { "type": "string" },
+        "capacity": { "type": "string" },
+        "type": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["name", "categoryId", "description", "imageUrl"]
+    },
+    "ContactInquiry": {
+      "title": "Contact Inquiry",
+      "description": "Form submissions from potential clients",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "company": { "type": "string" },
+        "functionalNeed": { "type": "string" },
+        "contactMode": { "type": "string" },
+        "projectIntent": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "functionalNeed", "contactMode", "projectIntent"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Showcase of completed work",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "location": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "category"]
+    },
+    "Specialization": {
+      "title": "Specialization",
+      "description": "Core services offered",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "iconName": { "type": "string" }
+      },
+      "required": ["title", "description"]
+    },
+    "WaterTreatmentSolution": {
+      "title": "Water Treatment Solution",
+      "description": "Specific water treatment offerings",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "SiteSettings": {
+      "title": "Site Settings",
+      "description": "Global configuration for the website",
+      "type": "object",
+      "properties": {
+        "phone1": { "type": "string" },
+        "phone2": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "facebookUrl": { "type": "string" },
+        "instagramUrl": { "type": "string" },
+        "googleUrl": { "type": "string" },
+        "stat1_label": { "type": "string" },
+        "stat2_label": { "type": "string" },
+        "stat3_label": { "type": "string" },
+        "stat4_label": { "type": "string" },
+        "stat1_value": { "type": "string" },
+        "stat2_value": { "type": "string" },
+        "stat3_value": { "type": "string" },
+        "stat4_value": { "type": "string" }
+      }
+    },
+    "Brochure": {
+      "title": "Brochure",
+      "description": "Downloadable technical or corporate brochure",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "fileUrl"]
+    },
+    "BrochureCategory": {
+      "title": "Brochure Category",
+      "description": "Category for technical brochures",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "ProjectCategory": {
+      "title": "Project Category",
+      "description": "Categories for gallery projects",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" }
+      },
+      "required": ["name"]
+    }
+  },
+  "firestore": {
+    "productCategories": {
+      "schema": "ProductCategory",
+      "description": "Collection of product categories"
+    },
+    "products": {
+      "schema": "Product",
+      "description": "Collection of individual products"
+    },
+    "projects": {
+      "schema": "Project",
+      "description": "Collection of showcase projects"
+    },
+    "specializations": {
+      "schema": "Specialization",
+      "description": "Collection of services"
+    },
+    "waterTreatmentSolutions": {
+      "schema": "WaterTreatmentSolution",
+      "description": "Collection of water treatment options"
+    },
+    "contactInquiries": {
+      "schema": "ContactInquiry",
+      "description": "Collection of customer inquiries"
+    },
+    "settings": {
+      "schema": "SiteSettings",
+      "description": "Global site configuration (usually a single document 'global')"
+    },
+    "brochures": {
+      "schema": "Brochure",
+      "description": "Collection of technical brochures for download"
+    },
+    "brochureCategories": {
+      "schema": "BrochureCategory",
+      "description": "Custom categories for brochures"
+    },
+    "projectCategories": {
+      "schema": "ProjectCategory",
+      "description": "Custom categories for projects in gallery"
+    },
+    "adminEmails": {
+      "description": "Authorized administrative email addresses",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string" },
+          "role": { "type": "string", "enum": ["admin", "editor"] },
+          "addedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["email", "role"]
+      }
+    }
+  }
+}

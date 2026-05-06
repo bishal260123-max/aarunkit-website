@@ -1,0 +1,214 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'bishal260123@gmail.com' ||
+        exists(/databases/$(database)/documents/adminEmails/$(request.auth.token.email))
+      );
+    }
+
+    function isFullAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'bishal260123@gmail.com' ||
+        (exists(/databases/$(database)/documents/adminEmails/$(request.auth.token.email)) && 
+         get(/databases/$(database)/documents/adminEmails/$(request.auth.token.email)).data.role == 'admin')
+      );
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'role', 'addedAt']) &&
+             data.email is string &&
+             data.role in ['admin', 'editor'] &&
+             data.addedAt is string;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'imageUrl', 'category']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.imageUrl is string && data.imageUrl.size() <= 10000000 &&
+             data.category is string && data.category.size() <= 200 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 5000)) &&
+             (!('location' in data) || (data.location is string && data.location.size() <= 500)) &&
+             (!('createdAt' in data) || (data.createdAt is string));
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['title', 'description']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.description is string && data.description.size() <= 1000;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'categoryId', 'description', 'imageUrl']) &&
+             data.name is string && data.name.size() <= 200 &&
+             data.categoryId is string && data.categoryId.size() <= 128 &&
+             data.description is string && data.description.size() <= 10000 &&
+             data.imageUrl is string && data.imageUrl.size() <= 10000000 &&
+             (!('brand' in data) || (data.brand is string && data.brand.size() <= 200)) &&
+             (!('capacity' in data) || (data.capacity is string && data.capacity.size() <= 200)) &&
+             (!('type' in data) || (data.type is string && data.type.size() <= 200)) &&
+             (!('createdAt' in data) || (data.createdAt is string));
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['fullName', 'functionalNeed', 'contactMode', 'projectIntent']) &&
+             data.fullName is string && data.fullName.size() <= 200 &&
+             data.functionalNeed is string && data.functionalNeed.size() <= 200 &&
+             data.contactMode is string && data.contactMode.size() <= 500 &&
+             data.projectIntent is string && data.projectIntent.size() <= 5000 &&
+             (!('email' in data) || data.email is string) &&
+             (!('phone' in data) || data.phone is string) &&
+             (!('status' in data) || data.status is string) &&
+             (!('company' in data) || (data.company is string)) &&
+             (!('createdAt' in data) || (data.createdAt is string));
+    }
+
+    function isValidSpecialization(data) {
+      return data.keys().hasAll(['title', 'description']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.description is string && data.description.size() <= 1000 &&
+             (!('iconName' in data) || (data.iconName is string && data.iconName.size() <= 100));
+    }
+
+    function isValidSolution(data) {
+      return data.keys().hasAll(['name']) &&
+             data.name is string && data.name.size() <= 200;
+    }
+
+    function isValidSettings(data) {
+      return (!('phone1' in data) || (data.phone1 is string && data.phone1.size() <= 100)) &&
+             (!('phone2' in data) || (data.phone2 is string && data.phone2.size() <= 100)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 400)) &&
+             (!('address' in data) || (data.address is string && data.address.size() <= 1000)) &&
+             (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 2000)) &&
+             (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 2000)) &&
+             (!('googleUrl' in data) || (data.googleUrl is string && data.googleUrl.size() <= 2000)) &&
+             (!('stat1_label' in data) || (data.stat1_label is string && data.stat1_label.size() <= 200)) &&
+             (!('stat1_value' in data) || (data.stat1_value is string && data.stat1_value.size() <= 100)) &&
+             (!('stat2_label' in data) || (data.stat2_label is string && data.stat2_label.size() <= 200)) &&
+             (!('stat2_value' in data) || (data.stat2_value is string && data.stat2_value.size() <= 100)) &&
+             (!('stat3_label' in data) || (data.stat3_label is string && data.stat3_label.size() <= 200)) &&
+             (!('stat3_value' in data) || (data.stat3_value is string && data.stat3_value.size() <= 100)) &&
+             (!('stat4_label' in data) || (data.stat4_label is string && data.stat4_label.size() <= 200)) &&
+             (!('stat4_value' in data) || (data.stat4_value is string && data.stat4_value.size() <= 100));
+    }
+
+    function isValidBrochure(data) {
+      return data.keys().hasAll(['title', 'fileUrl', 'category']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.category is string && data.category.size() <= 100 &&
+             data.fileUrl is string && data.fileUrl.size() <= 1000000 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+             (!('thumbnailUrl' in data) || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 1000000)) &&
+             (!('createdAt' in data) || (data.createdAt is string));
+    }
+
+    function isValidBrochureCategory(data) {
+      return data.keys().hasAll(['name']) &&
+             data.name is string && data.name.size() <= 200;
+    }
+
+    function isValidProjectCategory(data) {
+      return data.keys().hasAll(['name']) &&
+             data.name is string && data.name.size() <= 200;
+    }
+
+    // --- Collections ---
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming());
+      allow update: if isAdmin() && isValidProject(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /productCategories/{catId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(catId) && isValidCategory(incoming());
+      allow update: if isAdmin() && isValidCategory(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow update: if isAdmin() && isValidProduct(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /specializations/{specId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(specId) && isValidSpecialization(incoming());
+      allow update: if isAdmin() && isValidSpecialization(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /waterTreatmentSolutions/{solId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(solId) && isValidSolution(incoming());
+      allow update: if isAdmin() && isValidSolution(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidSettings(incoming());
+    }
+
+    match /contactInquiries/{inquiryId} {
+      allow create: if isValidInquiry(incoming());
+      allow read, delete: if isAdmin();
+    }
+
+    match /brochures/{brochureId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(brochureId) && isValidBrochure(incoming());
+      allow update: if isAdmin() && isValidBrochure(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /brochureCategories/{catId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(catId) && isValidBrochureCategory(incoming());
+      allow update: if isAdmin() && isValidBrochureCategory(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /projectCategories/{catId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(catId) && isValidProjectCategory(incoming());
+      allow update: if isAdmin() && isValidProjectCategory(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /adminEmails/{email} {
+      allow read: if isSignedIn();
+      allow create, update: if isFullAdmin() && isValidAdmin(incoming());
+      allow delete: if isFullAdmin();
+    }
+  }
+}
